@@ -95,7 +95,7 @@
     /* video 元素保持 1px 隐藏（canvas 抠像是唯一可见层）——之前改成真实尺寸导致 X5 忽略 opacity:0，
        绿幕直接露在 canvas 之上。autoplay 问题改用 JS 显式 play() + canplay/playing 事件重试 + kickPlay 兜底解决。 */
     .portrait-video { position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; pointer-events:none; z-index:1; }
-    .portrait-canvas { position:absolute; z-index:2; inset:10px; width:calc(100% - 20px); height:calc(100% - 20px); pointer-events:none; }
+    .portrait-canvas { position:absolute; z-index:2; left:50%; top:50%; transform:translate(-50%,-50%); width:calc(100% - 20px); height:auto; max-height:calc(100% - 20px); pointer-events:none; }
     .portrait-layout { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:8px; align-items:stretch; aspect-ratio:1 / 1; }
     .portrait-layout .portrait-card { width:100%; }
     .side-domains { display:grid; grid-template-columns:1fr; grid-template-rows:repeat(5, 1fr); gap:6px; margin:0; }
@@ -172,7 +172,7 @@
          canvas 改为贴底显示，视频底部必须贴 portrait-card 内框底边。 */
       .portrait-layout { grid-template-columns:minmax(0, 7fr) minmax(0, 3fr); gap:8px; aspect-ratio:1 / 1; align-items:stretch; }
       .portrait-layout .portrait-card { width:100%; height:100%; max-height:none; }
-      .portrait-canvas { top:auto; bottom:10px; left:50%; transform:translateX(-50%); }
+      /* 移动端同样按比例居中显示（继承自桌面版），不拉伸、不强制贴底 */
       .side-domains { gap:5px; }
       .side-domains .domain { min-height:0; padding:8px 8px; overflow:hidden; }
       .side-domains .domain b { font-size:8.2px; line-height:1.15; }
@@ -392,16 +392,19 @@
       if (player.poster) posterImg.src = player.poster;
 
       // 复用抠像逻辑：对任一图像源（视频帧 / poster 首帧）做绿幕抠像并绘制到 canvas
+      const CW = 240, CH = 349; // 内部分辨率（视频 480x698 等比减半，4 倍降像素量，消除跳帧）
       const processFrame = (src) => {
-        context.clearRect(0, 0, canvas.width, canvas.height);
+        // drawImage 覆盖整幅（videoScale>1 放大 10%，无需 clearRect，避免每帧闪白）
         const videoScale = 1.10;
-        const drawWidth = canvas.width * videoScale;
-        const drawHeight = canvas.height * videoScale;
-        context.drawImage(src, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+        const drawWidth = CW * videoScale;
+        const drawHeight = CH * videoScale;
+        context.drawImage(src, (CW - drawWidth) / 2, (CH - drawHeight) / 2, drawWidth, drawHeight);
         try {
-          const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+          const frame = context.getImageData(0, 0, CW, CH);
           const pixels = frame.data;
-          const w = canvas.width, h = canvas.height;
+          const w = CW, h = CH;
+          const alphaMask = new Uint8ClampedArray(w * h);
+          // 单遍：主抠像 + 去溢色 + 生成 alphaMask
           for (let index = 0; index < pixels.length; index += 4) {
             const red = pixels[index];
             const green = pixels[index + 1];
@@ -412,29 +415,26 @@
               const transparency = Math.min(1, Math.max(0, (excess - 12) / 40));
               pixels[index + 3] = Math.round(pixels[index + 3] * (1 - transparency));
               pixels[index + 1] = Math.round(green * 0.6);
+              alphaMask[index / 4] = pixels[index + 3];
               continue;
             }
             if (excess > 8 && green > 45) {
               pixels[index + 1] = Math.round(green - excess * 0.85);
             }
-          }
-          const alphaMask = new Uint8ClampedArray(w * h);
-          for (let index = 0; index < pixels.length; index += 4) {
             alphaMask[index / 4] = pixels[index + 3];
           }
+          // 第二遍：边缘细化（依赖 alphaMask，去掉残留半透明绿边）
           for (let y = 1; y < h - 1; y += 1) {
             for (let x = 1; x < w - 1; x += 1) {
               const pixelIndex = y * w + x;
               const index = pixelIndex * 4;
               const a = pixels[index + 3];
+              if (a < 30) continue;
               const up = alphaMask[pixelIndex - w], dn = alphaMask[pixelIndex + w], lf = alphaMask[pixelIndex - 1], rt = alphaMask[pixelIndex + 1];
-              const nearEdge = up < 200 || dn < 200 || lf < 200 || rt < 200;
-              const red = pixels[index];
-              const green = pixels[index + 1];
-              const blue = pixels[index + 2];
-              const maxRB = Math.max(red, blue);
-              if (nearEdge && green > maxRB + 3) {
-                if (a > 30) pixels[index + 3] = Math.round(a * 0.4);
+              if (up < 200 || dn < 200 || lf < 200 || rt < 200) {
+                const green = pixels[index + 1];
+                const maxRB = Math.max(pixels[index], pixels[index + 2]);
+                if (green > maxRB + 3) pixels[index + 3] = Math.round(a * 0.4);
               }
             }
           }
@@ -478,25 +478,15 @@
       if (card) card.addEventListener("click", () => { lockedIndex = IDLE6; });
       const drawChromaKey = (timestamp) => {
         if (tainted) return;
-        if (player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && player.videoWidth && player.videoHeight) {
-          if (canvas.width !== 480 || canvas.height !== Math.round(480 * player.videoHeight / player.videoWidth)) {
-            canvas.width = 480;
-            canvas.height = Math.round(480 * player.videoHeight / player.videoWidth);
-          }
-          if (timestamp >= nextFrameAt) {
-            processFrame(player);
-            nextFrameAt = timestamp + 42;
-          }
-        } else if (posterReady) {
-          // 首屏兜底：视频未就绪时，抠像绘制 poster 首帧，打开页面立即有人物、无需点击
-          if (canvas.width !== 480 || canvas.height !== Math.round(480 * posterImg.naturalHeight / posterImg.naturalWidth)) {
-            canvas.width = 480;
-            canvas.height = Math.round(480 * posterImg.naturalHeight / posterImg.naturalWidth);
-          }
-          if (timestamp >= nextFrameAt) {
-            processFrame(posterImg);
-            nextFrameAt = timestamp + 42;
-          }
+        // 统一源：视频就绪用视频，未就绪但 poster 已加载则用 poster（首屏即有人物）
+        const src = (player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && player.videoWidth && player.videoHeight)
+          ? player
+          : (posterReady ? posterImg : null);
+        if (!src) { requestAnimationFrame(drawChromaKey); return; }
+        if (canvas.width !== CW || canvas.height !== CH) { canvas.width = CW; canvas.height = CH; }
+        if (timestamp >= nextFrameAt) {
+          processFrame(src);
+          nextFrameAt = timestamp + 50; // 20fps 节流，匹配视频帧率，避免掉帧闪烁
         }
         requestAnimationFrame(drawChromaKey);
       };
@@ -532,6 +522,21 @@
       };
       player.addEventListener('playing', prefetchOthers, { once: true });
       setTimeout(prefetchOthers, 2500); // 兜底：playing 未触发（被自动播放策略拦截）也预取
+      // 微信 X5 自动播放唤醒：WeixinJSBridgeReady 事件触发时常能绕过手势限制（iOS 微信无需点击即播）
+      const wxAutoPlay = () => { tryPlay(); };
+      if (typeof WeixinJSBridge !== "undefined") {
+        document.addEventListener("WeixinJSBridgeReady", wxAutoPlay, { once:true });
+      } else {
+        let bridgeTries = 0;
+        const waitBridge = setInterval(() => {
+          if (typeof WeixinJSBridge !== "undefined") {
+            document.addEventListener("WeixinJSBridgeReady", wxAutoPlay, { once:true });
+            clearInterval(waitBridge);
+          } else if (++bridgeTries > 26) {
+            clearInterval(waitBridge);
+          }
+        }, 300);
+      }
       // 微信/X5 等移动浏览器常拦截自动播放，首次触摸/点击兜底启动视频，启动后立即解绑
       const kickPlay = () => {
         if (!player.paused) { detachKick(); return; }
