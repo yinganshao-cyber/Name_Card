@@ -92,11 +92,10 @@
     .portrait-fallback::before { width:342px; height:342px; left:54%; top:32px; border-color:rgba(75,224,189,.38); box-shadow:0 0 0 23px rgba(75,224,189,.055),0 0 0 52px rgba(75,224,189,.028),inset 0 0 70px rgba(75,224,189,.08); }
     .portrait-fallback::after { width:500px; height:190px; left:44%; bottom:-116px; border-radius:50%; border-color:rgba(201,163,110,.46); background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(159,242,220,.1) 31px 32px),linear-gradient(110deg,rgba(15,48,40,.48),rgba(7,20,17,.04)); }
     .silhouette, .video-copy, .play-control { display:none; }
-    /* 关键：之前 width/height:1px 让微信/X5 判定视频不可见而禁止 autoplay。
-       改为真实尺寸 + 透明（仍在布局中、有尺寸），放在 canvas 下方，
-       opacity:0 不会显示绿幕，但 autoplay 不再被"不可见"拦截。 */
-    .portrait-video { position:absolute; z-index:1; top:10px; left:10px; width:calc(100% - 20px); height:calc(100% - 20px); object-fit:cover; opacity:0; pointer-events:none; }
-    .portrait-canvas { position:absolute; z-index:2; left:10px; right:10px; bottom:10px; width:calc(100% - 20px); height:auto; max-height:calc(100% - 20px); pointer-events:none; }
+    /* video 元素保持 1px 隐藏（canvas 抠像是唯一可见层）——之前改成真实尺寸导致 X5 忽略 opacity:0，
+       绿幕直接露在 canvas 之上。autoplay 问题改用 JS 显式 play() + canplay/playing 事件重试 + kickPlay 兜底解决。 */
+    .portrait-video { position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; pointer-events:none; z-index:1; }
+    .portrait-canvas { position:absolute; z-index:2; inset:10px; width:calc(100% - 20px); height:calc(100% - 20px); pointer-events:none; }
     .portrait-layout { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:8px; align-items:stretch; aspect-ratio:1 / 1; }
     .portrait-layout .portrait-card { width:100%; }
     .side-domains { display:grid; grid-template-columns:1fr; grid-template-rows:repeat(5, 1fr); gap:6px; margin:0; }
