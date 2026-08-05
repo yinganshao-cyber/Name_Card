@@ -445,6 +445,7 @@
       let lockedIndex = null;  // 点击视频画面后锁定下一个为 idle6
       let nextFrameAt = 0;
       let firstPlay = true;
+      let switching = false; // 视频切换中：canvas 保留上一帧、不回退 poster，消除变暗一帧
       let tainted = false;
       const chooseNextIndex = () => {
         if (lockedIndex !== null) {
@@ -469,6 +470,7 @@
       const playNextVideo = () => {
         currentIndex = firstPlay ? (firstPlay = false, 0) : chooseNextIndex();
         if (currentIndex === IDLE6) idle6Used = true;
+        switching = true; // 标记切换中，canvas 保留上一帧、不回退 poster，避免变暗闪烁
         player.src = `assets/videos/${videos[currentIndex]}.mp4`;
         player.load();
         tryPlay();
@@ -477,11 +479,11 @@
       if (card) card.addEventListener("click", () => { lockedIndex = IDLE6; });
       const drawChromaKey = (timestamp) => {
         if (tainted) return;
-        // 统一源：视频就绪用视频，未就绪但 poster 已加载则用 poster（首屏即有人物）
-        const src = (player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && player.videoWidth && player.videoHeight)
-          ? player
-          : (posterReady ? posterImg : null);
-        if (!src) { requestAnimationFrame(drawChromaKey); return; }
+        const playerReady = player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && player.videoWidth && player.videoHeight;
+        if (playerReady) switching = false; // 新视频已就绪，结束切换态
+        // 统一源：视频就绪用视频；未就绪时——首屏用 poster（打开即有人物），切换中则保留上一帧（不回退 poster，避免变暗一帧）
+        const src = playerReady ? player : (posterReady && !switching ? posterImg : null);
+        if (!src) { requestAnimationFrame(drawChromaKey); return; } // 切换间隙：保留画布内容，不重画、不闪
         if (canvas.width !== CW || canvas.height !== CH) { canvas.width = CW; canvas.height = CH; }
         if (timestamp >= nextFrameAt) {
           processFrame(src);
