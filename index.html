@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=no,email=no,address=no">
+  <meta name="theme-color" content="#06152e">
+  <title>金彤雯｜跨境事务顾问</title>
+  <style>
+    @font-face { font-family: "Source Han"; src: url("assets/fonts/SourceHanSansCN-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Source Han"; src: url("assets/fonts/SourceHanSansCN-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+    :root { --ink:#10231f; --ink-deep:#071411; --jade:#4be0bd; --jade-soft:#9ff2dc; --gold:#c9a36e; --paper:#f1eadf; --fog:#bdd1c8; --line:rgba(202,231,218,.18); }
+    * { box-sizing:border-box; }
+    html { min-height:100%; background:var(--ink-deep); }
+    body { min-width:320px; min-height:100vh; margin:0; color:var(--paper); background:radial-gradient(circle at 82% 5%, rgba(75,224,189,.18), transparent 24rem), linear-gradient(145deg, #10231f 0%, #0a1714 62%, #07110e 100%); font-family:"Source Han","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
+    button, a { -webkit-tap-highlight-color:transparent; }
+    .page { width:min(100%, 540px); min-height:100svh; margin:0 auto; overflow:hidden; position:relative; padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); isolation:isolate; }
+    .page::before { content:""; position:absolute; z-index:-2; inset:0; opacity:.58; background-image:linear-gradient(rgba(218,245,234,.043) 1px, transparent 1px), linear-gradient(90deg, rgba(218,245,234,.043) 1px, transparent 1px); background-size:32px 32px; mask-image:linear-gradient(to bottom, #000, transparent 75%); }
+    .page::after { content:""; position:absolute; z-index:-1; width:410px; height:410px; right:-250px; top:272px; border:1px solid rgba(75,224,189,.28); border-radius:50%; box-shadow:0 0 0 36px rgba(75,224,189,.035), 0 0 0 73px rgba(201,163,110,.028); }
+    /* 整页流光：斜向光带周期扫过 */
+    .flow-light { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+    .flow-light::before { content:""; position:absolute; top:-45%; left:-45%; width:62%; height:200%; background:linear-gradient(105deg, transparent, rgba(75,224,189,.07) 42%, rgba(125,232,208,.20) 50%, rgba(75,224,189,.07) 58%, transparent); transform:translateX(-130%) rotate(7deg); animation:flow-sweep 9s ease-in-out infinite; }
+    @keyframes flow-sweep { 0% { transform:translateX(-130%) rotate(7deg); } 55%,100% { transform:translateX(360%) rotate(7deg); } }
+    .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+    .wordmark { display:flex; align-items:center; gap:9px; font:700 10px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.16em; color:var(--jade-soft); }
+    .seal { display:grid; place-items:center; width:27px; height:27px; border:1px solid rgba(75,224,189,.7); border-radius:50%; color:var(--jade); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; box-shadow:inset 0 0 14px rgba(75,224,189,.17), 0 0 18px rgba(75,224,189,.12); }
+    .status { display:flex; align-items:center; gap:6px; color:var(--fog); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.08em; }
+    .status::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--jade); box-shadow:0 0 12px var(--jade); }
+    .intro { padding:6px 2px 24px; }
+    .eyebrow { margin:0 0 10px; color:var(--gold); font:700 10px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.15em; }
+    h1 { margin:0; font-size:clamp(34px,9vw,47px); font-weight:700; line-height:1; letter-spacing:.04em; }
+    .role { margin:12px 0 0; color:var(--fog); font-size:14px; letter-spacing:.09em; }
+    .role strong { color:var(--jade-soft); font-weight:700; }
+    .portrait-card { position:relative; min-height:420px; overflow:hidden; border:1px solid rgba(159,242,220,.3); border-radius:24px 24px 8px 8px; background:#0a1b17; box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 26px 54px rgba(0,0,0,.28); }
+    .portrait-card::before { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(to bottom, rgba(7,20,17,.12), transparent 34%, rgba(7,20,17,.15) 55%, rgba(7,20,17,.88) 100%); }
+    .portrait-card::after { content:""; position:absolute; z-index:3; inset:10px; border:1px solid rgba(201,163,110,.26); border-radius:18px 18px 3px 3px; pointer-events:none; }
+    .portrait-fallback { position:absolute; inset:0; overflow:hidden; background:radial-gradient(ellipse at 66% 25%, rgba(75,224,189,.3), transparent 25%), linear-gradient(140deg, #123d34, #0b2420 44%, #071410 100%); }
+    .portrait-fallback::before { content:""; position:absolute; width:300px; height:300px; left:50%; top:42px; transform:translateX(-38%); border:1px solid rgba(75,224,189,.32); border-radius:50%; box-shadow:0 0 0 24px rgba(75,224,189,.055), 0 0 0 56px rgba(75,224,189,.025); }
+    .portrait-fallback::after { content:""; position:absolute; width:310px; height:245px; left:50%; bottom:-80px; transform:translateX(-50%); border:1px solid rgba(201,163,110,.4); border-radius:50% 50% 0 0; background:linear-gradient(110deg, rgba(15,38,33,.7), rgba(10,23,20,.18)); }
+    .silhouette { position:absolute; z-index:1; left:50%; bottom:22px; width:206px; height:345px; transform:translateX(-50%); }
+    .silhouette .head { position:absolute; top:20px; left:57px; width:93px; height:112px; border-radius:49% 51% 45% 48%; background:linear-gradient(115deg, #283b35, #111f1b 58%, #0a1411); box-shadow:inset 16px 0 20px rgba(255,255,255,.045); }
+    .silhouette .neck { position:absolute; top:117px; left:79px; width:50px; height:63px; background:#172824; }
+    .silhouette .body { position:absolute; left:3px; bottom:0; width:200px; height:205px; border-radius:48% 48% 0 0; background:linear-gradient(110deg, #203832, #0e1c18 52%, #07110e); box-shadow:inset 1px 0 rgba(255,255,255,.06); }
+    .silhouette .body::before { content:""; position:absolute; inset:16px 37px auto; height:95px; border-left:1px solid rgba(201,163,110,.36); border-right:1px solid rgba(201,163,110,.22); transform:skewX(-8deg); }
+    video { position:absolute; z-index:1; inset:0; width:100%; height:100%; object-fit:cover; background:transparent; opacity:0; transition:opacity .35s ease; }
+    .portrait-card.is-playing video, .portrait-card.is-paused video { opacity:1; }
+    .video-copy { position:absolute; z-index:4; top:24px; left:24px; right:24px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; pointer-events:none; }
+    .video-label { margin:0; color:#e4f5ed; font:700 10px/1.45 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.1em; }
+    .video-label span { display:block; margin-top:3px; color:var(--jade-soft); font-size:9px; font-weight:400; }
+    .clip-no { padding:6px 7px; border:1px solid rgba(201,163,110,.55); border-radius:2px; color:var(--gold); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; }
+    .play-control { position:absolute; z-index:5; left:24px; bottom:29px; display:flex; align-items:center; gap:11px; padding:0; border:0; color:var(--paper); background:transparent; text-align:left; cursor:pointer; }
+    .play-orb { display:grid; place-items:center; width:51px; height:51px; border:1px solid var(--jade); border-radius:50%; color:var(--jade); background:rgba(7,20,17,.45); box-shadow:0 0 0 8px rgba(75,224,189,.1), 0 0 28px rgba(75,224,189,.18); transition:transform .22s ease, background .22s ease; }
+    .play-orb svg { width:18px; margin-left:2px; fill:currentColor; }
+    .play-control:active .play-orb { transform:scale(.92); background:var(--jade); color:var(--ink-deep); }
+    .play-copy b { display:block; font-size:14px; letter-spacing:.05em; }
+    .play-copy span { display:block; margin-top:3px; color:#bad1c7; font:400 10px/1.3 "Source Han","Microsoft YaHei",sans-serif; }
+    .portrait-card.is-playing .play-copy b::after { content:" · 播放中"; color:var(--jade); font-size:10px; }
+    .portrait-card.is-playing .play-orb svg { width:14px; margin:0; clip-path:polygon(0 0,35% 0,35% 100%,0 100%,0 0,65% 0,100% 0,100% 100%,65% 100%); }
+    .domains { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin:18px 0; }
+    .domain { min-height:71px; padding:11px 9px; border:1px solid var(--line); border-radius:6px; background:rgba(11,34,28,.62); color:var(--paper); text-align:left; }
+    .domain b { display:block; color:var(--jade-soft); font:700 10px/1.3 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.05em; }
+    .domain span { display:block; margin-top:5px; color:#bdd1c8; font-size:11px; line-height:1.35; }
+    .principle { position:relative; margin:30px 2px 23px; padding:0 0 0 18px; border-left:2px solid var(--gold); color:#d6e5df; font-size:14px; line-height:1.8; }
+    .principle::before { content:"01"; position:absolute; left:-2px; top:-21px; color:var(--gold); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.12em; }
+    .principle strong { color:var(--paper); }
+    .contact-card { padding:18px; border:1px solid rgba(201,163,110,.45); border-radius:8px 8px 22px 22px; background:linear-gradient(135deg, rgba(201,163,110,.13), rgba(12,35,29,.75) 37%, rgba(9,25,21,.88)); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+    .contact-heading { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:15px; }
+    .contact-heading b { font-size:15px; letter-spacing:.06em; }
+    .contact-heading span { color:var(--gold); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.08em; }
+    .contact-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .contact-actions a, .contact-actions button { display:flex; align-items:center; justify-content:center; min-height:48px; border-radius:4px; color:var(--paper); text-decoration:none; font-size:13px; font-weight:700; letter-spacing:.06em; background:transparent; border:0; padding:0; font-family:inherit; cursor:pointer; }
+    .contact-actions .primary { background:var(--jade); color:#09201b; box-shadow:0 10px 24px rgba(75,224,189,.2); }
+    .contact-actions .secondary { border:1px solid rgba(159,242,220,.32); background:rgba(4,13,11,.18); }
+    .service-note { margin:13px 0 0; color:#a7bdb4; font-size:10px; line-height:1.75; }
+    .footer { padding:21px 2px 0; color:#77958a; font:400 8px/1.65 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.03em; }
+    .footer::before { content:""; display:block; width:35px; height:1px; margin-bottom:9px; background:var(--gold); }
+    /* 针对微信竖屏提升信息密度中的可读性，保持标题与留白的节奏。 */
+    .wordmark { font-size:11px; }
+    .seal { width:29px; height:29px; }
+    .seal svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.5; }
+    .status { font-size:10px; }
+    .eyebrow { font-size:11px; }
+    .role { font-size:15px; }
+    h1 { display:flex; align-items:baseline; flex-wrap:wrap; gap:9px; }
+    h1 small { color:var(--jade-soft); font:700 12px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.1em; }
+    .portrait-card { min-height:0; height:100%; aspect-ratio:auto; background:linear-gradient(145deg,#102e28 0%,#0a211c 46%,#071510 100%); }
+    .portrait-card::before { z-index:1; background:linear-gradient(115deg,rgba(75,224,189,.16),transparent 31%),linear-gradient(to top,rgba(7,20,17,.5),transparent 48%); }
+    .portrait-card::after { z-index:3; border-color:rgba(201,163,110,.35); }
+    .portrait-fallback { background:radial-gradient(ellipse at 70% 20%,rgba(75,224,189,.28),transparent 21%),radial-gradient(ellipse at 16% 84%,rgba(201,163,110,.13),transparent 33%),linear-gradient(140deg,#17463b,#0b2721 48%,#071510); }
+    .portrait-fallback::before { width:342px; height:342px; left:54%; top:32px; border-color:rgba(75,224,189,.38); box-shadow:0 0 0 23px rgba(75,224,189,.055),0 0 0 52px rgba(75,224,189,.028),inset 0 0 70px rgba(75,224,189,.08); }
+    .portrait-fallback::after { width:500px; height:190px; left:44%; bottom:-116px; border-radius:50%; border-color:rgba(201,163,110,.46); background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(159,242,220,.1) 31px 32px),linear-gradient(110deg,rgba(15,48,40,.48),rgba(7,20,17,.04)); }
+    .silhouette, .video-copy, .play-control { display:none; }
+    .portrait-video { z-index:1; inset:auto; width:1px; height:1px; opacity:0; pointer-events:none; }
+    .portrait-canvas { position:absolute; z-index:2; left:10px; right:10px; bottom:10px; width:calc(100% - 20px); height:auto; max-height:calc(100% - 20px); pointer-events:none; }
+    .portrait-layout { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:8px; align-items:stretch; aspect-ratio:1 / 1; }
+    .portrait-layout .portrait-card { width:100%; }
+    .side-domains { display:grid; grid-template-columns:1fr; grid-template-rows:repeat(5, 1fr); gap:6px; margin:0; }
+    .side-domains .domain { min-height:0; padding:6px 7px; overflow:hidden; }
+    .side-domains .domain b { font-size:8px; line-height:1.2; letter-spacing:.025em; }
+    .side-domains .domain span { margin-top:3px; font-size:10px; line-height:1.24; word-break:break-word; }
+    .domains { margin:20px 0 24px; }
+    .domains.side-domains { margin:0; }
+    .domain { min-height:77px; padding:12px 10px; }
+    .domain b { font-size:10.5px; }
+    .domain span { font-size:12px; line-height:1.45; }
+    .contact-card { padding:20px; }
+    .contact-heading b { font-size:16px; }
+    .contact-heading b small { color:var(--jade-soft); font:700 9px/1.3 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.04em; }
+    .contact-heading span { font-size:10px; }
+    .contact-actions a { min-height:51px; flex-direction:column; gap:2px; font-size:14px; line-height:1.15; }
+    .contact-actions a small { font:700 8px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.08em; opacity:.72; }
+    .service-note { font-size:11px; }
+    .footer { font-size:9px; }
+    /* Blue edition — a restrained, high-contrast mobile credential. */
+    :root { --ink:#081830; --ink-deep:#030a17; --jade:#4abfff; --jade-soft:#b7eaff; --gold:#78aeea; --paper:#f4f8ff; --fog:#b5c8dd; --line:rgba(143,203,255,.2); }
+    html { background:var(--ink-deep); }
+    body { background:radial-gradient(circle at 86% 4%,rgba(61,164,255,.23),transparent 25rem),radial-gradient(circle at 8% 83%,rgba(42,98,201,.16),transparent 23rem),linear-gradient(150deg,#0b2346 0%,#06152e 54%,#030a17 100%); }
+    .page { padding:calc(24px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom)); }
+    .page::before { opacity:.72; background-image:linear-gradient(rgba(163,216,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(163,216,255,.055) 1px,transparent 1px),linear-gradient(120deg, rgba(74,191,255,0) 38%, rgba(74,191,255,.16) 50%, rgba(74,191,255,0) 62%); background-size:30px 30px, 30px 30px, 240% 240%; animation:grid-sheen 7s ease-in-out infinite; }
+    @keyframes grid-sheen { 0% { background-position:0 0, 0 0, 0% 0%; } 50% { background-position:0 0, 0 0, 100% 100%; } 100% { background-position:0 0, 0 0, 0% 0%; } }
+    .page::after { width:430px; height:430px; top:308px; right:-270px; border-color:rgba(74,191,255,.28); box-shadow:0 0 0 30px rgba(74,191,255,.035),0 0 0 66px rgba(41,112,236,.035); }
+    .topbar { margin-bottom:28px; }
+    .wordmark { gap:10px; color:#c4ecff; font-size:11px; letter-spacing:.12em; }
+    .seal { width:31px; height:31px; border-color:rgba(74,191,255,.7); color:#6fd0ff; box-shadow:inset 0 0 16px rgba(74,191,255,.17),0 0 20px rgba(74,191,255,.13); }
+    .status { color:#c0d4ea; font-size:10.5px; letter-spacing:.06em; }
+    .status::before { background:#5ec7ff; box-shadow:0 0 13px #5ec7ff; }
+    .intro { padding:4px 1px 30px; }
+    .eyebrow { margin-bottom:12px; color:#84c6ff; font-size:12px; letter-spacing:.12em; }
+    h1 { font-size:clamp(40px,10.5vw,54px); gap:10px; letter-spacing:.035em; }
+    h1 small { color:#91d5ff; font-size:13px; }
+    .role { margin-top:15px; color:#d3e3f3; font-size:17px; letter-spacing:.045em; }
+    .role strong { color:#c7efff; }
+    .portrait-layout { gap:12px; }
+    .portrait-card { border-color:rgba(128,205,255,.42); border-radius:18px 18px 4px 4px; background:linear-gradient(145deg,#0c315f,#06152e 72%); box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 46px rgba(0,0,0,.26); }
+    .portrait-card::before { background:linear-gradient(135deg,rgba(84,189,255,.24),transparent 33%),linear-gradient(to top,rgba(3,10,23,.5),transparent 53%); }
+    .portrait-card::after { inset:9px; border-color:rgba(174,226,255,.31); border-radius:13px 13px 2px 2px; }
+    .portrait-fallback { background:radial-gradient(ellipse at 66% 18%,rgba(84,190,255,.42),transparent 23%),radial-gradient(ellipse at 16% 88%,rgba(69,105,246,.18),transparent 34%),linear-gradient(145deg,#155491,#0a2854 50%,#041329); }
+    .portrait-fallback::before { border-color:rgba(119,207,255,.48); box-shadow:0 0 0 20px rgba(70,181,255,.075),0 0 0 47px rgba(48,117,255,.045),inset 0 0 74px rgba(61,157,255,.14); }
+    .portrait-fallback::after { border-color:rgba(152,216,255,.4); background:repeating-linear-gradient(90deg,transparent 0 29px,rgba(174,226,255,.13) 30px 31px),linear-gradient(110deg,rgba(37,106,178,.45),rgba(3,14,34,.08)); }
+    .side-domains { gap:8px; }
+    .side-domains .domain { padding:10px 9px; border-color:rgba(137,207,255,.29); border-radius:7px; background:linear-gradient(145deg,rgba(18,65,119,.78),rgba(6,23,49,.7)); box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
+    .side-domains .domain b { color:#92dcff; font-size:9px; letter-spacing:.045em; }
+    .side-domains .domain span { margin-top:5px; color:#e0efff; font-size:11.5px; line-height:1.32; }
+    .contact-card { margin-top:24px; padding:22px; border-color:rgba(112,194,255,.45); border-radius:7px 7px 20px 20px; background:linear-gradient(135deg,rgba(56,137,225,.23),rgba(10,35,73,.9) 46%,rgba(5,18,39,.94)); }
+    .contact-heading { align-items:flex-start; gap:10px; margin-bottom:18px; }
+    .contact-heading b { color:#f1f8ff; font-size:17px; letter-spacing:.035em; }
+    .contact-heading b small { color:#9cdcff; font-size:10px; }
+    .contact-heading span { color:#8acbff; font-size:10px; }
+    .contact-actions { gap:10px; }
+    .contact-actions a, .contact-actions button { min-height:56px; padding:0 16px; flex-direction:row; justify-content:center; gap:10px; border-radius:5px; font-size:15px; }
+    .contact-action-icon { display:grid; flex:0 0 auto; place-items:center; width:25px; height:25px; }
+    .contact-action-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .contact-action-copy { display:flex; align-items:center; white-space:nowrap; font-size:15px; letter-spacing:.04em; }
+    .contact-action-copy small { margin:0; }
+    .contact-actions .primary { background:linear-gradient(135deg,#66d1ff,#3a9dff); color:#04142c; box-shadow:0 12px 26px rgba(58,157,255,.24); }
+    .contact-actions .secondary { border-color:rgba(167,221,255,.42); background:rgba(3,14,33,.28); }
+    .service-note { margin-top:15px; color:#c1d4e9; font-size:9.6px; line-height:1.72; }
+    .footer { padding-top:26px; color:#93abc4; font-size:10px; line-height:1.7; }
+    .footer::before { width:45px; background:#6fcaff; }
+    .side-domains .domain b { font-size:10.8px; line-height:1.18; }
+    .side-domains .domain span { display:block; margin-top:6px; font-size:13.8px; line-height:1.22; }
+    .side-domains .domain span strong, .side-domains .domain span small { display:block; }
+    .side-domains .domain span strong { color:#f0f8ff; font:700 13.8px/1.22 "Source Han","Microsoft YaHei",sans-serif; }
+    .side-domains .domain span small { margin-top:3px; color:#d8eaff; font:500 11.04px/1.22 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:-.025em; }
+    @media (max-width:380px) { .page { padding-right:16px; padding-left:16px; } .wordmark { font-size:10px; } .status { font-size:9px; } .side-domains .domain { padding:8px 7px; } .side-domains .domain b { font-size:8px; } .side-domains .domain span { font-size:10.5px; } }
+    @media (max-width:480px) {
+      .portrait-layout { grid-template-columns:1fr; gap:18px; aspect-ratio:auto; }
+      .portrait-layout .portrait-card { height:calc(100vw - 40px); max-height:420px; }
+      .side-domains { grid-template-rows:repeat(5, minmax(118px, auto)); gap:11px; }
+      .side-domains .domain { min-height:118px; padding:18px 16px; overflow:visible; }
+      .side-domains .domain b { font-size:10.8px; line-height:1.18; }
+      .side-domains .domain span { margin-top:7px; font-size:13.8px; line-height:1.22; }
+    }
+    @media (min-width:600px) { .page { border-color:rgba(128,205,255,.18); } }
+    @media (min-width:600px) { body { padding:24px 0; } .page { min-height:calc(100svh - 48px); border:1px solid rgba(128,205,255,.18); border-radius:28px; } }
+    @media (prefers-reduced-motion:reduce) { *, *::before, *::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; } .flow-light { display:none!important; } .page::before { animation:none!important; } }
+    .wechat-modal { position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; padding:20px; background:rgba(3,10,23,.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+    .wechat-modal.is-open { display:flex; animation:wechat-fade .22s ease; }
+    .wechat-modal-card { position:relative; width:100%; max-width:320px; padding:26px 24px 22px; border:1px solid rgba(167,221,255,.42); border-radius:18px; background:linear-gradient(145deg,rgba(20,60,110,.94),rgba(6,23,49,.96)); box-shadow:0 30px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08); color:#f1f8ff; text-align:center; animation:wechat-rise .3s cubic-bezier(.2,.7,.2,1); }
+    .wechat-modal-close { position:absolute; top:10px; right:10px; width:30px; height:30px; border:0; padding:0; border-radius:50%; background:rgba(255,255,255,.08); color:#c4e1ff; font:700 16px/1 "Source Han","Microsoft YaHei",sans-serif; cursor:pointer; transition:background .18s ease,color .18s ease; }
+    .wechat-modal-close:hover { background:rgba(255,255,255,.18); color:#fff; }
+    .wechat-modal-eyebrow { display:block; color:#8acbff; font:700 10px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.16em; }
+    .wechat-modal-title { margin:8px 0 4px; font-size:18px; font-weight:700; letter-spacing:.04em; }
+    .wechat-modal-subtitle { margin:0 0 18px; color:#b5c8dd; font-size:12px; letter-spacing:.04em; }
+    .wechat-modal-qr { display:block; width:228px; height:228px; margin:0 auto; padding:10px; border-radius:12px; background:#fff; box-shadow:0 8px 24px rgba(0,0,0,.32); }
+    .wechat-modal-qr img { display:block; width:100%; height:100%; -webkit-user-drag:auto; user-select:contain; pointer-events:auto; }
+    .wechat-modal-tip { margin:14px 0 0; color:#d3e3f3; font-size:11.5px; line-height:1.7; }
+    .wechat-modal-tip b { color:#f1f8ff; font-weight:700; }
+    .wechat-modal-tip small { display:block; margin-top:3px; color:#9bbed8; font-size:10px; letter-spacing:.06em; }
+    .wechat-modal-copy { display:inline-flex; align-items:center; justify-content:center; width:100%; margin-top:13px; padding:11px 16px; border:1px solid rgba(167,221,255,.42); border-radius:8px; background:rgba(74,191,255,.12); color:#eaf6ff; font:700 13px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.05em; cursor:pointer; transition:background .18s ease,border-color .18s ease; }
+    .wechat-modal-copy:hover { background:rgba(74,191,255,.22); border-color:rgba(167,221,255,.6); }
+    .wechat-modal-copy:active { transform:scale(.985); }
+    body.wechat-modal-open { overflow:hidden; }
+    @keyframes wechat-fade { from { opacity:0 } to { opacity:1 } }
+    @keyframes wechat-rise { from { transform:translateY(12px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+    @media (max-width:380px) { .wechat-modal-card { padding:22px 18px 18px; } .wechat-modal-qr { width:200px; height:200px; } }
+    .topbar-right { display:flex; flex-direction:column; align-items:flex-end; gap:7px; }
+    /* 贴边音乐开关（半胶囊） */
+    .music-edge { position:fixed; right:0; top:76px; z-index:35; display:inline-flex; align-items:center; justify-content:center; gap:3px; width:46px; height:34px; padding:0 12px 0 16px; border:1px solid var(--line); border-right:0; border-radius:17px 0 0 17px; background:rgba(7,20,17,.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); color:var(--jade); cursor:pointer; box-shadow:-4px 8px 22px rgba(0,0,0,.32); transition:background .25s ease, border-color .25s ease, color .25s ease, transform .15s ease; }
+    .music-edge:active { transform:scale(.96); }
+    .music-edge .me-bars { display:inline-flex; align-items:flex-end; gap:3px; height:14px; }
+    .music-edge .me-bars i { width:3px; height:4px; border-radius:2px; background:currentColor; transform-origin:bottom; }
+    .music-edge.is-playing { color:var(--jade); border-color:rgba(75,224,189,.45); background:rgba(7,20,17,.62); box-shadow:-4px 8px 22px rgba(0,0,0,.32), 0 0 14px rgba(75,224,189,.22); }
+    .music-edge.is-playing .me-bars i { animation:meBar .9s ease-in-out infinite; }
+    .music-edge.is-playing .me-bars i:nth-child(1) { animation-delay:0s; }
+    .music-edge.is-playing .me-bars i:nth-child(2) { animation-delay:.22s; }
+    .music-edge.is-playing .me-bars i:nth-child(3) { animation-delay:.44s; }
+    .music-edge.is-off { color:#9bb6cf; border-color:rgba(143,203,255,.2); background:rgba(6,20,40,.5); }
+    .music-edge.is-off .me-bars i { height:3px; opacity:.55; animation:none; }
+    .music-edge.is-off::after { content:""; position:absolute; left:11px; right:11px; top:50%; height:1.5px; background:currentColor; opacity:.65; transform:translateY(-50%) rotate(-28deg); transform-origin:center; border-radius:2px; pointer-events:none; }
+    @keyframes meBar { 0%,100% { height:4px } 50% { height:13px } }
+    @media (prefers-reduced-motion:reduce) { .music-edge.is-playing .me-bars i { animation:none; height:11px } }
+    /* 全局点击/触屏特效：涟漪 */
+    .page-ripple { position:fixed; z-index:55; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; border:2px solid var(--jade); box-shadow:0 0 10px rgba(75,224,189,.45); pointer-events:none; transform:scale(0); opacity:.85; animation:ripple-out .55s ease-out forwards; }
+    @keyframes ripple-out { to { transform:scale(6.5); opacity:0; } }
+    @media (prefers-reduced-motion:reduce) { .page-ripple { display:none; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="flow-light" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="wordmark"><span class="seal" aria-label="全球服务"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.3"/><path d="M3.7 12h16.6M12 3.7c2.25 2.3 3.38 5.07 3.38 8.3S14.25 18 12 20.3C9.75 18 8.62 15.23 8.62 12S9.75 6 12 3.7Z"/></svg></span> 业安国际 / YEAN INTERNATIONAL</div>
+      <div class="topbar-right">
+        <div class="status">AVAILABLE / 在线</div>
+      </div>
+    </header>
+
+    <section class="intro" aria-label="名片信息">
+      <p class="eyebrow">PRIVATE ADVISORY / 私人顾问 · 2026</p>
+      <h1>金彤雯 <small>JIN TONGWEN</small></h1>
+      <p class="role"><strong>跨境事务顾问 / Cross-border Advisor</strong></p>
+    </section>
+
+    <section class="portrait-layout" aria-label="人物视频与服务领域">
+      <div class="portrait-card" aria-label="人物视频背景区域">
+        <div class="portrait-fallback" aria-hidden="true"></div>
+        <video class="portrait-video" playsinline webkit-playsinline muted preload="auto">您的浏览器不支持视频播放。</video>
+        <canvas class="portrait-canvas" aria-label="已去除绿色背景的人物视频"></canvas>
+      </div>
+      <div class="domains side-domains" aria-label="服务领域">
+        <button class="domain" type="button"><b>01 / IDENTITY</b><span><strong>身份规划</strong><small>Identity Planning</small></span></button>
+        <button class="domain" type="button"><b>02 / ASSETS</b><span><strong>资产配置</strong><small>Asset Allocation</small></span></button>
+        <button class="domain" type="button"><b>03 / SECURITIES</b><span><strong>证券对接</strong><small>Securities Access</small></span></button>
+        <button class="domain" type="button"><b>04 / LEGACY</b><span><strong>家族传承</strong><small>Family Legacy</small></span></button>
+        <button class="domain" type="button"><b>05 / COMPLIANCE</b><span><strong>合规协同</strong><small>Compliance</small></span></button>
+      </div>
+    </section>
+
+    <section class="contact-card" aria-label="联系金彤雯">
+      <div class="contact-heading"><b>开始一次保密沟通 <small>/ Start a private conversation</small></b></div>
+      <div class="contact-actions">
+        <!-- 请在部署前替换微信跳转链接。 -->
+        <a class="primary" href="tel:+8613738048494"><span class="contact-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 16.6v3a1.9 1.9 0 0 1-2.1 1.9A18.8 18.8 0 0 1 10.7 18a18.4 18.4 0 0 1-5.6-5.6A18.8 18.8 0 0 1 1.6 4.1 1.9 1.9 0 0 1 3.5 2h3a1.9 1.9 0 0 1 1.9 1.6c.1 1 .4 2 .7 2.9a1.9 1.9 0 0 1-.4 2L7.4 9.8a15.3 15.3 0 0 0 5.6 5.6l1.3-1.3a1.9 1.9 0 0 1 2-.4c.9.4 1.9.6 2.9.7a1.9 1.9 0 0 1 1.8 2.2Z"/></svg></span><span class="contact-action-copy">电话咨询</span></a>
+        <button type="button" class="secondary" id="wechat-trigger" aria-haspopup="dialog" aria-controls="wechat-modal"><span class="contact-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.2 18.6 4 20l1.3-3.7A7.3 7.3 0 0 1 3.7 12c0-4.1 3.8-7.4 8.5-7.4s8.5 3.3 8.5 7.4-3.8 7.4-8.5 7.4c-.9 0-1.8-.1-2.6-.4Z"/><path d="M9 11.1h.01M15.5 11.1h.01" stroke-width="2.8"/></svg></span><span class="contact-action-copy">微信联系</span></button>
+      </div>
+      <p class="service-note">合规提示 / Compliance · 本页仅用于业务交流与服务介绍，不构成任何移民、投资、证券交易或法律建议；具体服务以适用司法辖区及持牌机构要求为准。</p>
+    </section>
+
+    <footer class="footer">保密沟通 / CONFIDENTIAL COMMUNICATION · 请在微信内长按保存，或通过上方方式联系。</footer>
+  </main>
+  <div class="wechat-modal" id="wechat-modal" role="dialog" aria-modal="true" aria-labelledby="wechat-modal-title" aria-hidden="true">
+    <div class="wechat-modal-card" role="document">
+      <button type="button" class="wechat-modal-close" aria-label="关闭">×</button>
+      <span class="wechat-modal-eyebrow">SCAN TO ADD / 扫码添加</span>
+      <h3 class="wechat-modal-title" id="wechat-modal-title">微信联系 · 金彤雯</h3>
+      <p class="wechat-modal-subtitle">WeChat · 私人顾问</p>
+      <div class="wechat-modal-qr"><img src="assets/images/wechat-qrcode.jpg" alt="金彤雯的微信二维码" draggable="true" /></div>
+      <button type="button" class="wechat-modal-copy" id="wechat-copy">复制微信号</button>
+      <p class="wechat-modal-tip"><b>手机：长按或扫描二维码添加</b><small>DESKTOP: COPY ID & ADD IN WECHAT · 桌面端可复制后搜索添加</small></p>
+    </div>
+  </div>
+  <button type="button" class="music-edge is-playing" id="music-edge" aria-label="背景音乐播放中，点击关闭" aria-pressed="true" title="背景音乐 · 播放中，点击关闭">
+    <span class="me-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+  <audio id="bgm" loop preload="auto" src="assets/audio/background_music.mp3"></audio>
+  <script>
+    (() => {
+      // 微信相关配置
+      const WECHAT_WXID = "wxid_o68lsp9ime4h22_afa3"; // 微信内部 ID，用于微信内置浏览器深链跳转
+      // 复制按钮使用的「对外微信号」。若已设置可搜索的微信号（如 JinTongwen_xxx），请替换下面这一行，搜索添加更可靠。
+      const WECHAT_ACCOUNT = "wxid_o68lsp9ime4h22_afa3";
+
+      const ua = navigator.userAgent.toLowerCase();
+      const isWeChat = /micromessenger/.test(ua);
+      const isMobile = /android|iphone|ipod|ipad|harmony|micromessenger/.test(ua);
+
+      const trigger = document.getElementById('wechat-trigger');
+      const modal = document.getElementById('wechat-modal');
+      if (!trigger || !modal) return;
+      const closeBtn = modal.querySelector('.wechat-modal-close');
+      const copyBtn = modal.querySelector('#wechat-copy');
+      const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      let lastFocused = null;
+      const openModal = () => {
+        lastFocused = document.activeElement;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('wechat-modal-open');
+        requestAnimationFrame(() => closeBtn.focus());
+      };
+      const closeModal = () => {
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('wechat-modal-open');
+        if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+      };
+      const copyAccount = async () => {
+        const text = WECHAT_ACCOUNT || WECHAT_WXID;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (_) {}
+          ta.remove();
+        }
+        const original = copyBtn.textContent;
+        copyBtn.textContent = '已复制 ✓';
+        setTimeout(() => { copyBtn.textContent = original; }, 1800);
+      };
+      // 尝试唤起微信；若 1.5s 内页面未被切到后台（即未能唤起），则退回二维码弹层。
+      const launchWeChat = (target) => {
+        let didHide = false;
+        const onHide = () => { didHide = true; };
+        document.addEventListener('visibilitychange', onHide, { once: true });
+        window.location.href = target;
+        setTimeout(() => {
+          document.removeEventListener('visibilitychange', onHide);
+          if (!didHide) openModal();
+        }, 1500);
+      };
+
+      trigger.addEventListener('click', () => {
+        if (isWeChat) {
+          launchWeChat(`weixin://contacts/profile/${WECHAT_WXID}`);
+        } else if (isMobile) {
+          launchWeChat('weixin://');
+        } else {
+          openModal();
+        }
+      });
+      if (copyBtn) copyBtn.addEventListener('click', copyAccount);
+      closeBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+          closeModal();
+        } else if (event.key === 'Tab' && modal.classList.contains('is-open')) {
+          const focusables = modal.querySelectorAll(focusableSelector);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      });
+    })();
+    (() => {
+      const videos = ["idle1", "idle2", "idle3", "idle4", "idle5", "idle6"];
+      const IDLE6 = 5;
+      const player = document.querySelector(".portrait-video");
+      const canvas = document.querySelector(".portrait-canvas");
+      const card = document.querySelector(".portrait-card");
+      if (!player || !canvas) return;
+
+      const context = canvas.getContext("2d", { willReadFrequently:true });
+      let currentIndex = -1;
+      let idle6Used = false;   // idle6 播放过即不再随机出现
+      let lockedIndex = null;  // 点击视频画面后锁定下一个为 idle6
+      let nextFrameAt = 0;
+      const chooseNextIndex = () => {
+        if (lockedIndex !== null) {
+          const idx = lockedIndex;
+          lockedIndex = null;
+          return idx;
+        }
+        // 不连续重复；idle6 在播放过之后也永不随机重复
+        let pool = videos.map((_, index) => index).filter((index) => index !== currentIndex && !(index === IDLE6 && idle6Used));
+        if (pool.length === 0) pool = videos.map((_, index) => index).filter((index) => index !== currentIndex);
+        return pool[Math.floor(Math.random() * pool.length)];
+      };
+      const playNextVideo = () => {
+        currentIndex = chooseNextIndex();
+        if (currentIndex === IDLE6) idle6Used = true;
+        player.src = `assets/videos/${videos[currentIndex]}.mp4`;
+        player.load();
+        player.play().catch(() => {});
+      };
+      // 点击视频画面区域 → 锁定下一个播放的视频一定是 idle6
+      if (card) card.addEventListener("click", () => { lockedIndex = IDLE6; });
+      const drawChromaKey = (timestamp) => {
+        if (player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && player.videoWidth && player.videoHeight) {
+          if (canvas.width !== 480 || canvas.height !== Math.round(480 * player.videoHeight / player.videoWidth)) {
+            canvas.width = 480;
+            canvas.height = Math.round(480 * player.videoHeight / player.videoWidth);
+          }
+          if (timestamp >= nextFrameAt) {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+            const videoScale = 1.10;
+            const drawWidth = canvas.width * videoScale;
+            const drawHeight = canvas.height * videoScale;
+            context.drawImage(player, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+            const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = frame.data;
+            for (let index = 0; index < pixels.length; index += 4) {
+              const red = pixels[index];
+              const green = pixels[index + 1];
+              const blue = pixels[index + 2];
+              const greenExcess = green - Math.max(red, blue);
+              if (green > 60 && greenExcess > 10) {
+                const spillReduction = Math.min(1, Math.max(0, (greenExcess - 10) / 45));
+                const transparency = Math.min(1, Math.max(0, (greenExcess - 14) / 45));
+                pixels[index + 1] = Math.round(green * (1 - spillReduction * .75));
+                pixels[index + 3] = Math.round(pixels[index + 3] * (1 - transparency));
+              }
+            }
+            const alphaMask = new Uint8ClampedArray(canvas.width * canvas.height);
+            for (let index = 0; index < pixels.length; index += 4) {
+              alphaMask[index / 4] = pixels[index + 3];
+            }
+            for (let y = 1; y < canvas.height - 1; y += 1) {
+              for (let x = 1; x < canvas.width - 1; x += 1) {
+                const pixelIndex = y * canvas.width + x;
+                const index = pixelIndex * 4;
+                const hasTransparentNeighbor = alphaMask[pixelIndex - 1] < 24 || alphaMask[pixelIndex + 1] < 24 || alphaMask[pixelIndex - canvas.width] < 24 || alphaMask[pixelIndex + canvas.width] < 24;
+                const red = pixels[index];
+                const green = pixels[index + 1];
+                const blue = pixels[index + 2];
+                if (hasTransparentNeighbor && green > Math.max(red, blue) + 4) {
+                  pixels[index + 1] = Math.min(green, Math.max(red, blue) + 4);
+                  pixels[index + 3] = Math.round(pixels[index + 3] * .35);
+                }
+              }
+            }
+            context.putImageData(frame, 0, 0);
+            nextFrameAt = timestamp + 42;
+          }
+        }
+        requestAnimationFrame(drawChromaKey);
+      };
+
+      player.addEventListener("ended", playNextVideo);
+      playNextVideo();
+      requestAnimationFrame(drawChromaKey);
+    })();
+    (() => {
+      // 贴边背景音乐控制
+      const audio = document.getElementById('bgm');
+      const btn = document.getElementById('music-edge');
+      if (!audio || !btn) return;
+      let userOff = false;
+      const render = (on) => {
+        btn.classList.toggle('is-playing', on);
+        btn.classList.toggle('is-off', !on);
+        btn.setAttribute('aria-pressed', String(on));
+        btn.setAttribute('aria-label', on ? '背景音乐播放中，点击关闭' : '背景音乐已关闭，点击播放');
+        btn.title = on ? '背景音乐 · 播放中，点击关闭' : '背景音乐 · 已关闭，点击播放';
+      };
+      const start = () => audio.play().then(() => render(true)).catch(() => {});
+      btn.addEventListener('click', () => {
+        if (audio.paused) { userOff = false; start(); }
+        else { userOff = true; audio.pause(); render(false); }
+      });
+      audio.addEventListener('play', () => render(true));
+      audio.addEventListener('pause', () => render(false));
+      const gesture = (e) => {
+        if (e.target && e.target.closest && e.target.closest('#music-edge')) return;
+        if (!userOff && audio.paused) start();
+        detach();
+      };
+      const detach = () => { document.removeEventListener('pointerdown', gesture); document.removeEventListener('touchstart', gesture); };
+      document.addEventListener('pointerdown', gesture);
+      document.addEventListener('touchstart', gesture);
+      render(true);
+      start();
+    })();
+    (() => {
+      // 全局点击 / 触屏涟漪特效（鼠标 pointerdown 与触摸 touchstart 统一由 pointerdown 覆盖）
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const spawnRipple = (x, y) => {
+        const ripple = document.createElement('span');
+        ripple.className = 'page-ripple';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        document.body.appendChild(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove());
+      };
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.music-edge')) return;
+        spawnRipple(e.clientX, e.clientY);
+      });
+    })();
+  </script>
+</body>
+</html>
