@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no,email=no,address=no">
   <meta name="theme-color" content="#06152e">
   <title>金彤雯｜跨境事务顾问</title>
@@ -13,7 +13,7 @@
     :root { --ink:#10231f; --ink-deep:#071411; --jade:#4be0bd; --jade-soft:#9ff2dc; --gold:#c9a36e; --paper:#f1eadf; --fog:#bdd1c8; --line:rgba(202,231,218,.18); }
     * { box-sizing:border-box; }
     html { min-height:100%; background:var(--ink-deep); }
-    body { min-width:320px; min-height:100vh; margin:0; color:var(--paper); background:radial-gradient(circle at 82% 5%, rgba(75,224,189,.18), transparent 24rem), linear-gradient(145deg, #10231f 0%, #0a1714 62%, #07110e 100%); font-family:"Source Han","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; }
+    body { min-width:320px; min-height:100vh; margin:0; color:var(--paper); background:radial-gradient(circle at 82% 5%, rgba(75,224,189,.18), transparent 24rem), linear-gradient(145deg, #10231f 0%, #0a1714 62%, #07110e 100%); font-family:"Source Han","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
     button, a { -webkit-tap-highlight-color:transparent; }
     .page { width:min(100%, 540px); min-height:100svh; margin:0 auto; overflow:hidden; position:relative; padding:calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); isolation:isolate; }
     .page::before { content:""; position:absolute; z-index:-2; inset:0; opacity:.58; background-image:linear-gradient(rgba(218,245,234,.043) 1px, transparent 1px), linear-gradient(90deg, rgba(218,245,234,.043) 1px, transparent 1px); background-size:32px 32px; mask-image:linear-gradient(to bottom, #000, transparent 75%); }
@@ -236,7 +236,7 @@
     <section class="portrait-layout" aria-label="人物视频与服务领域">
       <div class="portrait-card" aria-label="人物视频背景区域">
         <div class="portrait-fallback" aria-hidden="true"></div>
-        <video class="portrait-video" playsinline webkit-playsinline muted preload="auto">您的浏览器不支持视频播放。</video>
+        <video class="portrait-video" autoplay playsinline webkit-playsinline muted preload="auto" x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" x5-video-orientation="portraint">您的浏览器不支持视频播放。</video>
         <canvas class="portrait-canvas" aria-label="已去除绿色背景的人物视频"></canvas>
       </div>
       <div class="domains side-domains" aria-label="服务领域">
@@ -374,6 +374,7 @@
       let idle6Used = false;   // idle6 播放过即不再随机出现
       let lockedIndex = null;  // 点击视频画面后锁定下一个为 idle6
       let nextFrameAt = 0;
+      let tainted = false;
       const chooseNextIndex = () => {
         if (lockedIndex !== null) {
           const idx = lockedIndex;
@@ -395,6 +396,7 @@
       // 点击视频画面区域 → 锁定下一个播放的视频一定是 idle6
       if (card) card.addEventListener("click", () => { lockedIndex = IDLE6; });
       const drawChromaKey = (timestamp) => {
+        if (tainted) return;
         if (player.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && player.videoWidth && player.videoHeight) {
           if (canvas.width !== 480 || canvas.height !== Math.round(480 * player.videoHeight / player.videoWidth)) {
             canvas.width = 480;
@@ -406,6 +408,7 @@
             const drawWidth = canvas.width * videoScale;
             const drawHeight = canvas.height * videoScale;
             context.drawImage(player, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+            try {
             const frame = context.getImageData(0, 0, canvas.width, canvas.height);
             const pixels = frame.data;
             for (let index = 0; index < pixels.length; index += 4) {
@@ -440,6 +443,8 @@
             }
             context.putImageData(frame, 0, 0);
             nextFrameAt = timestamp + 42;
+            } catch (e) { tainted = true; }
+
           }
         }
         requestAnimationFrame(drawChromaKey);
@@ -448,6 +453,19 @@
       player.addEventListener("ended", playNextVideo);
       playNextVideo();
       requestAnimationFrame(drawChromaKey);
+      // 微信/X5 等移动浏览器常拦截自动播放，首次触摸/点击兜底启动视频，启动后立即解绑
+      const kickPlay = () => {
+        if (!player.paused) { detachKick(); return; }
+        player.play().then(detachKick).catch(() => {});
+      };
+      const detachKick = () => {
+        document.removeEventListener('touchstart', kickPlay);
+        document.removeEventListener('pointerdown', kickPlay);
+        document.removeEventListener('click', kickPlay);
+      };
+      document.addEventListener('touchstart', kickPlay, { passive:true });
+      document.addEventListener('pointerdown', kickPlay);
+      document.addEventListener('click', kickPlay);
     })();
     (() => {
       // 贴边背景音乐控制
