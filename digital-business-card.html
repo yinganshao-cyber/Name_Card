@@ -492,6 +492,29 @@
 
       playNextVideo();
       requestAnimationFrame(drawChromaKey);
+
+      // 后台预取其馀视频：首屏 idle1 真正开始播放后，用隐藏 <video preload="auto"> 错峰
+      // 把剩余 6 个文件拉进浏览器 HTTP 缓存。这样后续随机切换、以及二次打开都能秒取，
+      // 不必每次重新下载（配合 _headers 的 max-age=604800）。视频已压缩到 <100KB/个。
+      let prefetchDone = false;
+      const prefetchOthers = () => {
+        if (prefetchDone) return;
+        prefetchDone = true;
+        videos.forEach((name, i) => {
+          if (i === currentIndex) return; // 当前正在播的不重复下
+          const v = document.createElement('video');
+          v.preload = 'auto';
+          v.muted = true;
+          v.setAttribute('playsinline', '');
+          v.setAttribute('webkit-playsinline', '');
+          v.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;';
+          v.src = `assets/videos/${name}.mp4`;
+          document.body.appendChild(v);
+          v.load();
+        });
+      };
+      player.addEventListener('playing', prefetchOthers, { once: true });
+      setTimeout(prefetchOthers, 2500); // 兜底：playing 未触发（被自动播放策略拦截）也预取
       // 微信/X5 等移动浏览器常拦截自动播放，首次触摸/点击兜底启动视频，启动后立即解绑
       const kickPlay = () => {
         if (!player.paused) { detachKick(); return; }
