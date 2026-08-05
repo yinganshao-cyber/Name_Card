@@ -6,6 +6,7 @@
   <meta name="format-detection" content="telephone=no,email=no,address=no">
   <meta name="theme-color" content="#06152e">
   <title>金彤雯｜跨境事务顾问</title>
+  <link rel="preload" as="video" href="assets/videos/idle1.mp4" type="video/mp4">
   <style>
     @font-face { font-family: "Source Han"; src: url("assets/fonts/SourceHanSansCN-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
     @font-face { font-family: "Source Han"; src: url("assets/fonts/SourceHanSansCN-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
@@ -236,7 +237,7 @@
     <section class="portrait-layout" aria-label="人物视频与服务领域">
       <div class="portrait-card" aria-label="人物视频背景区域">
         <div class="portrait-fallback" aria-hidden="true"></div>
-        <video class="portrait-video" autoplay playsinline webkit-playsinline muted preload="auto" x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" x5-video-orientation="portraint">您的浏览器不支持视频播放。</video>
+        <video class="portrait-video" autoplay playsinline webkit-playsinline muted preload="auto" poster="assets/images/portrait-poster.jpg" x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" x5-video-orientation="portraint">您的浏览器不支持视频播放。</video>
         <canvas class="portrait-canvas" aria-label="已去除绿色背景的人物视频"></canvas>
       </div>
       <div class="domains side-domains" aria-label="服务领域">
@@ -374,6 +375,7 @@
       let idle6Used = false;   // idle6 播放过即不再随机出现
       let lockedIndex = null;  // 点击视频画面后锁定下一个为 idle6
       let nextFrameAt = 0;
+      let firstPlay = true;
       let tainted = false;
       const chooseNextIndex = () => {
         if (lockedIndex !== null) {
@@ -387,7 +389,7 @@
         return pool[Math.floor(Math.random() * pool.length)];
       };
       const playNextVideo = () => {
-        currentIndex = chooseNextIndex();
+        currentIndex = firstPlay ? (firstPlay = false, 0) : chooseNextIndex();
         if (currentIndex === IDLE6) idle6Used = true;
         player.src = `assets/videos/${videos[currentIndex]}.mp4`;
         player.load();
