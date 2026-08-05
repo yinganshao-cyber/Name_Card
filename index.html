@@ -92,7 +92,10 @@
     .portrait-fallback::before { width:342px; height:342px; left:54%; top:32px; border-color:rgba(75,224,189,.38); box-shadow:0 0 0 23px rgba(75,224,189,.055),0 0 0 52px rgba(75,224,189,.028),inset 0 0 70px rgba(75,224,189,.08); }
     .portrait-fallback::after { width:500px; height:190px; left:44%; bottom:-116px; border-radius:50%; border-color:rgba(201,163,110,.46); background:repeating-linear-gradient(90deg,transparent 0 30px,rgba(159,242,220,.1) 31px 32px),linear-gradient(110deg,rgba(15,48,40,.48),rgba(7,20,17,.04)); }
     .silhouette, .video-copy, .play-control { display:none; }
-    .portrait-video { z-index:1; inset:auto; width:1px; height:1px; opacity:0; pointer-events:none; }
+    /* 关键：之前 width/height:1px 让微信/X5 判定视频不可见而禁止 autoplay。
+       改为真实尺寸 + 透明（仍在布局中、有尺寸），放在 canvas 下方，
+       opacity:0 不会显示绿幕，但 autoplay 不再被"不可见"拦截。 */
+    .portrait-video { position:absolute; z-index:1; top:10px; left:10px; width:calc(100% - 20px); height:calc(100% - 20px); object-fit:cover; opacity:0; pointer-events:none; }
     .portrait-canvas { position:absolute; z-index:2; left:10px; right:10px; bottom:10px; width:calc(100% - 20px); height:auto; max-height:calc(100% - 20px); pointer-events:none; }
     .portrait-layout { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:8px; align-items:stretch; aspect-ratio:1 / 1; }
     .portrait-layout .portrait-card { width:100%; }
@@ -381,6 +384,64 @@
       player.setAttribute("muted", "");
 
       const context = canvas.getContext("2d", { willReadFrequently:true });
+
+      // 首屏兜底：视频未就绪（被自动播放策略拦截/还在下载）时，用 poster 首帧抠像显示人物，
+      // 避免首屏空白、必须点击才出现。poster 图与视频同源，无跨域污染问题。
+      const posterImg = new Image();
+      let posterReady = false;
+      posterImg.onload = () => { posterReady = true; };
+      if (player.poster) posterImg.src = player.poster;
+
+      // 复用抠像逻辑：对任一图像源（视频帧 / poster 首帧）做绿幕抠像并绘制到 canvas
+      const processFrame = (src) => {
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        const videoScale = 1.10;
+        const drawWidth = canvas.width * videoScale;
+        const drawHeight = canvas.height * videoScale;
+        context.drawImage(src, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
+        try {
+          const frame = context.getImageData(0, 0, canvas.width, canvas.height);
+          const pixels = frame.data;
+          const w = canvas.width, h = canvas.height;
+          for (let index = 0; index < pixels.length; index += 4) {
+            const red = pixels[index];
+            const green = pixels[index + 1];
+            const blue = pixels[index + 2];
+            const maxRB = Math.max(red, blue);
+            const excess = green - maxRB;
+            if (green > 50 && excess > 12 && green >= red && green >= blue) {
+              const transparency = Math.min(1, Math.max(0, (excess - 12) / 40));
+              pixels[index + 3] = Math.round(pixels[index + 3] * (1 - transparency));
+              pixels[index + 1] = Math.round(green * 0.6);
+              continue;
+            }
+            if (excess > 8 && green > 45) {
+              pixels[index + 1] = Math.round(green - excess * 0.85);
+            }
+          }
+          const alphaMask = new Uint8ClampedArray(w * h);
+          for (let index = 0; index < pixels.length; index += 4) {
+            alphaMask[index / 4] = pixels[index + 3];
+          }
+          for (let y = 1; y < h - 1; y += 1) {
+            for (let x = 1; x < w - 1; x += 1) {
+              const pixelIndex = y * w + x;
+              const index = pixelIndex * 4;
+              const a = pixels[index + 3];
+              const up = alphaMask[pixelIndex - w], dn = alphaMask[pixelIndex + w], lf = alphaMask[pixelIndex - 1], rt = alphaMask[pixelIndex + 1];
+              const nearEdge = up < 200 || dn < 200 || lf < 200 || rt < 200;
+              const red = pixels[index];
+              const green = pixels[index + 1];
+              const blue = pixels[index + 2];
+              const maxRB = Math.max(red, blue);
+              if (nearEdge && green > maxRB + 3) {
+                if (a > 30) pixels[index + 3] = Math.round(a * 0.4);
+              }
+            }
+          }
+          context.putImageData(frame, 0, 0);
+        } catch (e) { tainted = true; }
+      };
       let currentIndex = -1;
       let idle6Used = false;   // idle6 播放过即不再随机出现
       let lockedIndex = null;  // 点击视频画面后锁定下一个为 idle6
@@ -424,61 +485,18 @@
             canvas.height = Math.round(480 * player.videoHeight / player.videoWidth);
           }
           if (timestamp >= nextFrameAt) {
-            context.clearRect(0, 0, canvas.width, canvas.height);
-            const videoScale = 1.10;
-            const drawWidth = canvas.width * videoScale;
-            const drawHeight = canvas.height * videoScale;
-            context.drawImage(player, (canvas.width - drawWidth) / 2, (canvas.height - drawHeight) / 2, drawWidth, drawHeight);
-            try {
-            const frame = context.getImageData(0, 0, canvas.width, canvas.height);
-            const pixels = frame.data;
-            const w = canvas.width, h = canvas.height;
-            // Pass 1：主抠像 + 全局去溢色（spill suppression），消除人物轮廓外的绿晕
-            for (let index = 0; index < pixels.length; index += 4) {
-              const red = pixels[index];
-              const green = pixels[index + 1];
-              const blue = pixels[index + 2];
-              const maxRB = Math.max(red, blue);
-              const excess = green - maxRB; // 绿通道相对 R/B 的超出量
-              // 背景：绿色明显占优 → 透明化
-              if (green > 50 && excess > 12 && green >= red && green >= blue) {
-                const transparency = Math.min(1, Math.max(0, (excess - 12) / 40));
-                pixels[index + 3] = Math.round(pixels[index + 3] * (1 - transparency));
-                pixels[index + 1] = Math.round(green * 0.6); // 残绿压暗
-                continue;
-              }
-              // 去溢色：任何带绿晕的像素（人物边缘常见），把绿通道压向 R/B 最大值，消除绿边
-              if (excess > 8 && green > 45) {
-                pixels[index + 1] = Math.round(green - excess * 0.85);
-              }
-            }
-            // 生成 alpha 掩码，用于边缘细化
-            const alphaMask = new Uint8ClampedArray(w * h);
-            for (let index = 0; index < pixels.length; index += 4) {
-              alphaMask[index / 4] = pixels[index + 3];
-            }
-            // Pass 2：边缘细化——半透明绿边（邻居已变透明/半透明）进一步压绿并降低不透明度
-            for (let y = 1; y < h - 1; y += 1) {
-              for (let x = 1; x < w - 1; x += 1) {
-                const pixelIndex = y * w + x;
-                const index = pixelIndex * 4;
-                const a = pixels[index + 3];
-                const up = alphaMask[pixelIndex - w], dn = alphaMask[pixelIndex + w], lf = alphaMask[pixelIndex - 1], rt = alphaMask[pixelIndex + 1];
-                const nearEdge = up < 200 || dn < 200 || lf < 200 || rt < 200;
-                const red = pixels[index];
-                const green = pixels[index + 1];
-                const blue = pixels[index + 2];
-                const maxRB = Math.max(red, blue);
-                if (nearEdge && green > maxRB + 3) {
-                  pixels[index + 1] = Math.min(green, maxRB + 3);
-                  if (a > 30) pixels[index + 3] = Math.round(a * 0.4);
-                }
-              }
-            }
-            context.putImageData(frame, 0, 0);
+            processFrame(player);
             nextFrameAt = timestamp + 42;
-            } catch (e) { tainted = true; }
-
+          }
+        } else if (posterReady) {
+          // 首屏兜底：视频未就绪时，抠像绘制 poster 首帧，打开页面立即有人物、无需点击
+          if (canvas.width !== 480 || canvas.height !== Math.round(480 * posterImg.naturalHeight / posterImg.naturalWidth)) {
+            canvas.width = 480;
+            canvas.height = Math.round(480 * posterImg.naturalHeight / posterImg.naturalWidth);
+          }
+          if (timestamp >= nextFrameAt) {
+            processFrame(posterImg);
+            nextFrameAt = timestamp + 42;
           }
         }
         requestAnimationFrame(drawChromaKey);
