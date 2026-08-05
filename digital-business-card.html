@@ -166,12 +166,15 @@
     .side-domains .domain span small { margin-top:3px; color:#d8eaff; font:500 11.04px/1.22 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:-.025em; }
     @media (max-width:380px) { .page { padding-right:16px; padding-left:16px; } .wordmark { font-size:10px; } .status { font-size:9px; } .side-domains .domain { padding:8px 7px; } .side-domains .domain b { font-size:8px; } .side-domains .domain span { font-size:10.5px; } }
     @media (max-width:480px) {
-      .portrait-layout { grid-template-columns:1fr; gap:18px; aspect-ratio:auto; }
-      .portrait-layout .portrait-card { height:calc(100vw - 40px); max-height:420px; }
-      .side-domains { grid-template-rows:repeat(5, minmax(118px, auto)); gap:11px; }
-      .side-domains .domain { min-height:118px; padding:18px 16px; overflow:visible; }
-      .side-domains .domain b { font-size:10.8px; line-height:1.18; }
-      .side-domains .domain span { margin-top:7px; font-size:13.8px; line-height:1.22; }
+      /* 严格保持设计原稿比例：人像 + 5 个领域并排（1.2:1），不再被压成竖排大块 */
+      .portrait-layout { grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:8px; aspect-ratio:4 / 5; align-items:stretch; }
+      .portrait-layout .portrait-card { width:100%; height:100%; max-height:none; }
+      .side-domains { gap:6px; }
+      .side-domains .domain { min-height:0; padding:9px 10px; overflow:hidden; }
+      .side-domains .domain b { font-size:9px; line-height:1.15; }
+      .side-domains .domain span { margin-top:3px; font-size:11.5px; line-height:1.2; }
+      .side-domains .domain span strong { font:700 11.5px/1.2 "Source Han","Microsoft YaHei",sans-serif; }
+      .side-domains .domain span small { margin-top:2px; font:500 9.5px/1.2 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:0; }
     }
     @media (min-width:600px) { .page { border-color:rgba(128,205,255,.18); } }
     @media (min-width:600px) { body { padding:24px 0; } .page { min-height:calc(100svh - 48px); border:1px solid rgba(128,205,255,.18); border-radius:28px; } }
