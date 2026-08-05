@@ -26,7 +26,7 @@
     .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
     .wordmark { display:flex; align-items:center; gap:9px; font:700 10px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.16em; color:var(--jade-soft); }
     .seal { display:grid; place-items:center; width:27px; height:27px; border:1px solid rgba(75,224,189,.7); border-radius:50%; color:var(--jade); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; box-shadow:inset 0 0 14px rgba(75,224,189,.17), 0 0 18px rgba(75,224,189,.12); }
-    .status { display:flex; align-items:center; gap:6px; color:var(--fog); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.08em; }
+    .status { display:flex; align-items:center; gap:6px; color:var(--fog); font:700 9px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.08em; white-space:nowrap; flex-shrink:0; }
     .status::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--jade); box-shadow:0 0 12px var(--jade); }
     .intro { padding:6px 2px 24px; }
     .eyebrow { margin:0 0 10px; color:var(--gold); font:700 10px/1 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:.15em; }
@@ -166,11 +166,11 @@
     .side-domains .domain span small { margin-top:3px; color:#d8eaff; font:500 11.04px/1.22 "Source Han","Microsoft YaHei",sans-serif; letter-spacing:-.025em; }
     @media (max-width:380px) { .page { padding-right:16px; padding-left:16px; } .wordmark { font-size:10px; } .status { font-size:9px; } .side-domains .domain { padding:8px 7px; } .side-domains .domain b { font-size:8px; } .side-domains .domain span { font-size:10.5px; } }
     @media (max-width:480px) {
-      /* 严格保持设计原稿比例：人像 + 5 个领域并排（1.5:1），人像卡片 ≈ 参考图 5:6 比例，canvas 上下居中 */
-      .portrait-layout { grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); gap:8px; aspect-ratio:1 / 1; align-items:stretch; }
+      /* 人像 + 5 个领域并排（7:3），右侧领域列宽相对上一版（1.5:1）缩小 ~25%；
+         canvas 改为贴底显示，视频底部必须贴 portrait-card 内框底边。 */
+      .portrait-layout { grid-template-columns:minmax(0, 7fr) minmax(0, 3fr); gap:8px; aspect-ratio:1 / 1; align-items:stretch; }
       .portrait-layout .portrait-card { width:100%; height:100%; max-height:none; }
-      /* 人像 canvas 居中：避免 1.2fr 列比导致的卡片过窄，留白对称分布更接近桌面参考图 */
-      .portrait-canvas { top:50%; bottom:auto; transform:translateY(-50%); }
+      .portrait-canvas { top:auto; bottom:10px; left:50%; transform:translateX(-50%); }
       .side-domains { gap:5px; }
       .side-domains .domain { min-height:0; padding:8px 8px; overflow:hidden; }
       .side-domains .domain b { font-size:8.2px; line-height:1.15; }
